@@ -1,6 +1,6 @@
 # GitHub 构建和发布
 
-目标：Mac **M 系列（arm64）**和 Windows **x64**。不包含 Intel Mac 或安卓。
+此指南适用于 Mac **M 系列（arm64）**和 Windows **x64** 的桌面正式版。Android 预发布使用独立的分支与构建流程，详见 [Android v0.5.0+2 构建与测试指南](https://github.com/Mike666wq/CZU-Network-connect/blob/android-v0.5.0-beta.2/android_flutter/README.md)。
 
 ## 流程
 
@@ -28,9 +28,10 @@ gh workflow run release.yml --repo Mike666wq/CZU-Network-connect --ref main -f p
 
 ## 自动附件
 
+- Windows 安装器 `campus-network-assistant-Setup-v版本.exe`，由 CI 安装的 Inno Setup 生成。
 - Windows 便携 ZIP，包含 GUI、`http-worker` 与完整依赖目录。
 - Mac M 系列 ZIP，包含权限／符号链接保持完整的 `.app`。
-- 源码 ZIP，按白名单收集，不包含个人配置、日志、真实门户采集数据、虚拟环境或构建缓存。
+- 桌面源码 ZIP，由 `tools/package_release.py` 的白名单收集。`v0.4.2` 附件缺少 `installer.iss`、`assets/app-icon.png` 和 `android_flutter/`。本机打包请使用对应桌面标签的完整仓库源码。个人配置、日志、真实门户采集数据、虚拟环境和构建缓存均排除在外。
 - `SHA256SUMS-all.txt`。
 - Windows 与 Mac 构建元数据；包括依赖版本、离线测试状态、回环冒烟标记。
 
@@ -43,7 +44,7 @@ Release在上传过程中暂为草稿，全部附件上传成功后自动公开�
 - 冒烟覆盖生产HTTP进程、Qt信号、宿舍表单跟随、倒计时、隐藏窗口保留后台调度。
 - 真机校园登录、托盘菜单、开机启动、睡眠唤醒和午夜恢复仍需现场验证；不能把CI绿灯当作学校环境实测。
 - Windows无Authenticode签名；Mac仅ad-hoc签名，未公证。不要引导用户关闭全局系统保护。
-- 本项目许可尚未指定。公开源码前已提示这一状态；公开二进制前需补齐项目与第三方许可／声明。
+- 项目自有内容的授权见 [MIT 许可证](../LICENSE) 和 [许可范围与第三方声明](../THIRD_PARTY_NOTICES.md)。当前源码 ZIP 白名单尚未纳入这两份文件。后续分发前须检查适用的版权和许可声明是否随包交付，并按实际打包的第三方组件核对分发条件。
 
 ## 权限和供应链
 
@@ -51,7 +52,7 @@ Release在上传过程中暂为草稿，全部附件上传成功后自动公开�
 
 ## 本地可做什么
 
-无需本机构建才能发布。推送和打标签后，由GitHub runner完成构建。可在本机运行离线测试并检查源码包内容；不要提交`dist/`、`.venv/`、`.cache/`、`config.json`或`events*.jsonl`。
+标签发布由 GitHub runner 构建。本机可按 [README 的桌面开发与验证步骤](../README.md#桌面版开发和本地验证) 跑离线测试并检查源码包。Windows 本机运行 `build.ps1` 时，要生成 Setup 安装器须将 Inno Setup 的 `ISCC.exe` 所在目录加入 PATH。未安装 Inno Setup 时仍可生成便携 ZIP。不要提交 `dist/`、`.venv/`、`.cache/`、`config.json` 或 `events*.jsonl`。
 
 ## Artifact目录处理
 

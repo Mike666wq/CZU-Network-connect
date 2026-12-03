@@ -4,11 +4,11 @@
 
 面向本校公共区域和宿舍网络的个人桌面工具。识别学校已有的 Dr.COM 认证门户，在需要认证时按页面实际协议提交账号密码；不是绕过认证，也不是通用的跨学校破解工具。
 
-当前版本：**v0.4.2**。软件包由 GitHub Actions 的两套原生环境构建：Mac **M 系列（Apple Silicon）**和 Windows **x64**，不提供 Intel Mac 版或安卓 APK。
+桌面正式版为 **v0.4.2**，由 GitHub Actions 原生构建，支持 Mac **M 系列（Apple Silicon）**和 Windows **x64**。Android **v0.5.0+2** 单独以预发布版提供，适用于运行 Android 8.0（API 26）或更新系统的 arm64 设备。
 
-[下载与版本发布](https://github.com/Mike666wq/CZU-Network-connect/releases) · [构建状态](https://github.com/Mike666wq/CZU-Network-connect/actions) · [资源占用报告](docs/RESOURCE_USAGE.md) · [发布指南](docs/RELEASING.md)
+[桌面正式版下载](https://github.com/Mike666wq/CZU-Network-connect/releases/tag/v0.4.2) · [Android 预发布下载](https://github.com/Mike666wq/CZU-Network-connect/releases/tag/android-v0.5.0-beta.2) · [构建状态](https://github.com/Mike666wq/CZU-Network-connect/actions) · [资源占用报告](docs/RESOURCE_USAGE.md) · [发布指南](docs/RELEASING.md)
 
-## 功能
+## 桌面版功能
 
 - **场景自动识别**：先只读检查公共门户，无法识别时继续检查宿舍门户；不向两个入口试密码。
 - **宿舍运营商**：校园网、中国移动、中国联通、中国电信，首次选择保存，以后自动使用。
@@ -19,16 +19,16 @@
 - **菜单栏／系统托盘**：关闭窗口后后台运行；可选登录系统后启动。
 - **资源优化**：请求工作进程短生命周期，隐藏窗口暂停纯界面计时器；日志与展示记录有上限。
 
-## 下载和使用
+## 桌面版下载和使用
 
-打开 [Releases](https://github.com/Mike666wq/CZU-Network-connect/releases)，选择符合设备的软件包。若尚无公开版本，可查看 Actions 构建状态；Release 草稿只有仓库管理员可见。
+打开 [v0.4.2 Release](https://github.com/Mike666wq/CZU-Network-connect/releases/tag/v0.4.2)，选择符合设备的软件包。其他版本见 [Releases](https://github.com/Mike666wq/CZU-Network-connect/releases)。Release 草稿只有仓库管理员可见。
 
 | 文件名 | 用途 |
 |---|---|
 | `campus-network-assistant-v版本-macos-arm64.zip` | **Mac M 系列版**，内含 `.app` |
 | `campus-network-assistant-Setup-v版本.exe` | **Windows 安装程序（推荐）**，装到 Program Files，可选开机启动，自带卸载 |
 | `campus-network-assistant-v版本-windows-x64.zip` | **Windows 便携版**，内含 `.exe` 和完整依赖目录 |
-| `campus-network-assistant-v版本-source.zip` | 开发源码，不是可执行应用 |
+| `campus-network-assistant-v版本-source.zip` | 桌面源码选集，供开发参考。缺少 `installer.iss`、`assets/app-icon.png` 和 `android_flutter/` |
 | `SHA256SUMS-all.txt` | 两端应用包、源码包及构建说明的校验值 |
 | `build-info.json` / `macos-build-info.json` | 依赖版本与构建／冒烟验证信息 |
 
@@ -54,7 +54,15 @@ Windows 包**未使用 Authenticode 签名证书**，可能提示未知发布者
 
 后台检查发现缺配置或账号错误时不会强制抢占当前页面；点击“完善配置”或“修改账号”后才会跳到对应设置项并高亮目标。Mac 可用 Command+1/2/3、Windows 可用 Ctrl+1/2/3 在状态、设置、记录三页间切换。
 
-## 核心行为
+## Android 预发布版
+
+从 [Android v0.5.0+2 预发布页](https://github.com/Mike666wq/CZU-Network-connect/releases/tag/android-v0.5.0-beta.2) 下载 `czuconnect-0.5.0+2-arm64-debug.apk` 和 `SHA256SUMS`。在支持该命令的电脑上，可在下载目录运行 `sha256sum --check SHA256SUMS` 核对 APK。此包使用调试密钥签名。若旧安装签名不同，升级可能需要先卸载旧版，卸载会清除本地设置。
+
+预发布包来自 [`codex/android-core-integration`](https://github.com/Mike666wq/CZU-Network-connect/tree/codex/android-core-integration)，对应标签 `android-v0.5.0-beta.2`。它通过 Chaquopy 内嵌桌面共享的 Python 核心，使用 Android 前台服务进行后台检查。安装后连接校园 Wi-Fi，保存账号、场景及适用的宿舍运营商，再在应用内启动守护。CI 使用本地测试和模拟器，真机校园登录及后台行为仍需现场验证。
+
+默认分支 `main` 的 `android_flutter/` 是 Flutter 界面与原生桥接脚手架。其连接按钮只返回收到请求的提示，守护按钮是占位实现。[预发布版 Android 指南](https://github.com/Mike666wq/CZU-Network-connect/blob/android-v0.5.0-beta.2/android_flutter/README.md) 提供 Flutter 3.24、JDK 17、Android SDK 34 的构建步骤，以及模拟器测试、手机权限和真机验收清单。
+
+## 桌面版核心行为
 
 | 状态 | 调度 |
 |---|---|
@@ -65,7 +73,7 @@ Windows 包**未使用 Authenticode 签名证书**，可能提示未知发布者
 | 23:58、00:00、00:08 | 恢复窗口边界强制检查 |
 | 临时服务故障 | 按离线退避继续重试 |
 | 未知失败连续三次 | 退避为 300 秒 |
-| 明确账号、欠费、停用或配置问题 | 不重复提交认证；白天每 10 分钟只做联网检查，午夜窗口按恢复节奏检查 |
+| 明确账号、欠费、停用或配置问题 | 进入 5 分钟冷却。冷却结束后，下一次符合认证条件的检查会重试。阻塞态白天常规检查每 10 分钟一次，午夜窗口按恢复节奏检查 |
 
 公共入口 `192.168.255.4`、宿舍入口 `172.19.0.1`。自动识别按“公共 → 宿舍”顺序，首个能确认的门户确定场景。两者都无法识别时显示未识别到校园网；这也可能由临时不可达造成，不能据此断言设备肯定不在校园。
 
@@ -75,7 +83,7 @@ Windows 包**未使用 Authenticode 签名证书**，可能提示未知发布者
 
 **机器必须开机、保持唤醒，应用运行且未暂停。** 它不会在睡眠／关机期间执行，不能替代连接 Wi-Fi、插入网线或修复学校服务故障。窗口隐藏只停界面刷新，后台调度继续运行。
 
-## 安全和隐私
+## 桌面版安全和隐私
 
 - 密码明文保存在本机用户目录 `校园网助手/config.json`，注意本机账户保护，不要上传或分享该文件。
 - 门户使用学校现有的 **HTTP GET** 认证接口，不是加密凭据传输。公网探测使用 HTTPS 并校验预期响应。
@@ -92,9 +100,9 @@ Windows 包**未使用 Authenticode 签名证书**，可能提示未知发布者
 - 云端 Release 构建须先通过回归测试，再验证**打包后**程序的回环 HTTP、界面跟随和后台计时器；冒烟测试不读取个人配置、不访问校园门户，不代表现场网络和整夜使用已通过。
 - Windows 本次版本及两端午夜真实恢复、托盘交互、开机启动仍应在设备上现场验证。
 - 资源测量在 Mac M1、8 GB 环境进行；优化版本后台 footprint 约 74 MiB，RSS 是另一个口径。短时测试并非内存上限或长期零泄漏保证，不能用 Mac 数值代替 Windows 数值。完整数据见 [报告](docs/RESOURCE_USAGE.md)。
-- 不支持验证码、短信登录、任意学校或运营商猜测。安卓如需实现，需要另行开发移动端和后台运行机制，不属于当前版本。
+- 桌面版不支持验证码、短信登录、任意学校或运营商猜测。
 
-## 开发和本地验证
+## 桌面版开发和本地验证
 
 源码开发支持 Python 3.10+；**Release 构建统一 Python 3.12**，直接依赖固定在 `requirements-release.txt`。Windows 依赖入口 `requirements-windows.txt` 引用同一文件。
 
@@ -116,7 +124,7 @@ Remove-Item Env:QT_QPA_PLATFORM
 .\.venv\Scripts\python.exe main.py
 ```
 
-可选本机构建：Mac M 系列运行 `./build.sh`；Windows x64 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`。脚本纯 ASCII；固定 Python 3.12，默认官方 HTTPS PyPI，不关闭 TLS 校验。受管理设备应遵循其执行策略。
+本机构建使用 Python 3.12，默认从官方 HTTPS PyPI 安装依赖。Mac M 系列运行 `./build.sh`。Windows x64 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`。若要同时生成 Windows 安装器，请先安装 Inno Setup 并将 `ISCC.exe` 所在目录加入 PATH。缺少它时仍会生成便携 ZIP。受管理设备应遵循其执行策略。请使用 [v0.4.2 标签的完整仓库源码](https://github.com/Mike666wq/CZU-Network-connect/tree/v0.4.2) 构建该版本。
 
 两个平台的请求程序均单独以标准输入输出可用的控制台模式打包，主界面始终是窗口应用。Windows 由 GUI 以 `CREATE_NO_WINDOW` 启动，不弹终端窗口；Mac 工作程序在 `.app` 内直接启动，不打开 Terminal。这样避免无控制台 GUI 的 stdin/stdout 环境差异。
 
@@ -155,4 +163,4 @@ docs/                           性能报告和发布指南
 
 ## 许可
 
-目前**尚未指定项目开源许可证**，公开仓库并不自动授予开源许可。公开二进制前应确认项目许可和 Python、Qt/PySide6、PyInstaller 等第三方依赖的分发要求，不将“无需安装 Python”等同于“无需处理第三方许可”。请在最终公开发布前补齐许可与所需声明。
+bbben 有权授权的项目自有源码、原创文档及脚本采用 [MIT 许可证](LICENSE)。图标、`android_flutter/` 等排除项，以及第三方组件的分发要求，见 [许可范围与第三方声明](THIRD_PARTY_NOTICES.md)。
